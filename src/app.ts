@@ -5,6 +5,8 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
 
+import connectDB from "./config/db";
+
 import contactRoutes from "./routes/contactRoutes";
 import authRoutes from "./routes/authRoutes";
 import notificationRoutes from "./routes/notificationRoutes";
@@ -26,6 +28,7 @@ import customerTransactionRoutes from "./routes/customerTransactionRoutes";
 import customerDepositWithdrawRoutes from "./routes/customerDepositWithdrawRoutes";
 import customerLoanRoutes from "./routes/customerLoanRoutes";
 import customerCardRoutes from "./routes/customerCardRoutes";
+
 import staffDashboardRoutes from "./routes/staffDashboardRoutes";
 
 const app = express();
@@ -33,16 +36,23 @@ const app = express();
 const clientUrl =
   process.env.CLIENT_URL || "http://localhost:3000";
 
+// Trust Vercel proxy
+app.set("trust proxy", 1);
+
 // Security headers
 app.use(helmet());
 
-// Frontend connection configuration
+// CORS configuration
 app.use(
   cors({
     origin: clientUrl,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "Idempotency-Key",
+    ],
   })
 );
 
@@ -71,13 +81,28 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Contact Enquiry API
+// Ensure MongoDB connection before API requests
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error("Database connection error:", error);
+
+    res.status(503).json({
+      success: false,
+      message: "Database connection unavailable. Please try again.",
+    });
+  }
+});
+
+// Contact API
 app.use("/api/contact", contactRoutes);
 
 // Authentication API
 app.use("/api/auth", authRoutes);
 
-// Notifications API
+// Notification API
 app.use("/api/notifications", notificationRoutes);
 
 // Admin APIs
