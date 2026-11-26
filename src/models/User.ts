@@ -6,6 +6,66 @@ import {
   type InferSchemaType,
 } from "mongoose";
 
+const staffVerificationSchema = new Schema(
+  {
+    status: {
+      type: String,
+      enum: ["not_submitted", "pending", "verified", "rejected"],
+      default: "not_submitted",
+    },
+
+    employeeId: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+      default: "",
+    },
+
+    nidNumber: {
+      type: String,
+      trim: true,
+      default: "",
+      select: false,
+    },
+
+    dateOfBirth: {
+      type: Date,
+      default: null,
+    },
+
+    address: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
+    },
+
+    rejectionReason: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: "",
+    },
+
+    submittedAt: {
+      type: Date,
+      default: null,
+    },
+
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+
+    reviewedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+  },
+  { _id: false }
+);
+
 const userSchema = new Schema(
   {
     fullName: {
@@ -54,6 +114,11 @@ const userSchema = new Schema(
       default: false,
     },
 
+    staffVerification: {
+      type: staffVerificationSchema,
+      default: () => ({}),
+    },
+
     transactionPinHash: {
       type: String,
       select: false,
@@ -72,7 +137,6 @@ const userSchema = new Schema(
 
 export type UserDocument = InferSchemaType<typeof userSchema>;
 
-const User =
-  models.User || model("User", userSchema);
+const User = models.User || model("User", userSchema);
 
 export default User;

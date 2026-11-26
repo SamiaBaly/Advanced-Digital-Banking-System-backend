@@ -2,6 +2,7 @@
 import { Router, Response } from "express";
 import mongoose from "mongoose";
 import User from "../models/User";
+import bcrypt from "bcryptjs";
 import {
   authenticateToken,
   requireAdmin,
@@ -11,6 +12,106 @@ import {
 const router = Router();
 
 router.use(authenticateToken, requireAdmin);
+
+// POST: Create New Bank Staff
+router.post("/", async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { fullName, email, phone, password } = req.body;
+
+    // Validate required fields
+    if (!fullName || !email || !phone || !password) {
+      res.status(400).json({
+        success: false,
+        message: "Full name, email, phone and password are required.",
+      });
+      return;
+    }
+
+    const cleanName = String(fullName).trim();
+    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanPhone = String(phone).trim();
+
+    if (cleanName.length > 100) {
+      res.status(400).json({
+        success: false,
+        message: "Full name cannot exceed 100 characters.",
+      });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address.",
+      });
+      return;
+    }
+
+    if (String(password).length < 8) {
+      res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long.",
+      });
+      return;
+    }
+
+    // Check duplicate email or phone
+    const existingUser = await User.findOne({
+      $or: [{ email: cleanEmail }, { phone: cleanPhone }],
+    });
+
+    if (existingUser) {
+      res.status(409).json({
+        success: false,
+        message:
+          existingUser.email === cleanEmail
+            ? "Email already exists."
+            : "Phone number already exists.",
+      });
+      return;
+    }
+
+    // Hash password
+    const passwordHash = await bcrypt.hash(String(password), 12);
+
+    // Create staff account
+    const staff = await User.create({
+      fullName: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
+      passwordHash,
+      role: "bank_staff",
+      userStatus: "active",
+    });
+
+    // Return safe staff data
+    const safeStaff = await User.findById(staff._id).select(
+      "-passwordHash -transactionPinHash"
+    );
+
+    res.status(201).json({
+      success: true,
+      message: "Bank staff created successfully.",
+      data: safeStaff,
+    });
+  } catch (error: any) {
+    console.error("Admin staff creation error:", error);
+
+    if (error.code === 11000) {
+      res.status(409).json({
+        success: false,
+        message: "Email or phone number already exists.",
+      });
+      return;
+    }
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to create bank staff.",
+    });
+  }
+});
+
 
 // GET: All Bank Staff with Search, Filter and Pagination
 router.get("/", async (req: AuthenticatedRequest, res: Response) => {

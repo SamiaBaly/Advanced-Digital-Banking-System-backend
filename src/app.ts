@@ -30,6 +30,14 @@ import customerLoanRoutes from "./routes/customerLoanRoutes";
 import customerCardRoutes from "./routes/customerCardRoutes";
 
 import staffDashboardRoutes from "./routes/staffDashboardRoutes";
+import staffTransactionRoutes from "./routes/staffTransactionRoutes";
+import staffLoanRoutes from "./routes/staffLoanRoutes";
+import staffNotificationRoutes from "./routes/staffNotificationRoutes";
+import staffProfileRoutes from "./routes/staffProfileRoutes";
+
+import staffVerificationRoutes from "./routes/staffVerificationRoutes";
+import adminStaffVerificationRoutes from "./routes/adminStaffVerificationRoutes";
+
 
 const app = express();
 
@@ -116,6 +124,7 @@ app.use("/api/admin/cards", adminCardRoutes);
 app.use("/api/admin/staff", adminStaffRoutes);
 app.use("/api/admin/reports", adminReportRoutes);
 app.use("/api/admin/settings", adminSettingsRoutes);
+app.use("/api/admin/staff-verification", adminStaffVerificationRoutes);
 
 // Customer APIs
 app.use("/api/customer/accounts", customerAccountRoutes);
@@ -127,5 +136,10 @@ app.use("/api/customer/cards", customerCardRoutes);
 
 // Staff APIs
 app.use("/api/staff/dashboard", staffDashboardRoutes);
+app.use("/api/staff/transactions", staffTransactionRoutes);
+app.use("/api/staff/loans", staffLoanRoutes);
+app.use("/api/staff/notifications", staffNotificationRoutes);
+app.use("/api/staff/profile", staffProfileRoutes);
+app.use("/api/staff/verification", staffVerificationRoutes);
 
 export default app;
