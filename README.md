@@ -105,4 +105,143 @@ backend/
 ├── api/
 │   └── index.ts
 ├── src/
-│   ├
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── utils/
+│   ├── app.ts
+│   └── server.ts
+├── vercel.json
+├── package.json
+├── tsconfig.json
+└── .env
+```
+
+## ⚙️ Installation & Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone <your-repository-url>
+```
+
+### 2. Navigate to Backend
+
+```bash
+cd backend
+```
+
+### 3. Install Dependencies
+
+```bash
+npm install
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file inside the backend directory.
+
+```env
+PORT=5002
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+CLIENT_URL=http://localhost:3000
+
+ADMIN_NAME=System Administrator
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=your_admin_password
+```
+
+Replace the example values with your actual configuration. Never commit your `.env` file or expose production credentials.
+
+### 5. Run Development Server
+
+```bash
+npm run dev
+```
+
+The backend API will run at:
+
+```text
+http://localhost:5002
+```
+
+API base URL:
+
+```text
+http://localhost:5002/api
+```
+
+## 🏗️ Build & Production
+
+Build the TypeScript project:
+
+```bash
+npm run build
+```
+
+Start the production server:
+
+```bash
+npm start
+```
+
+## 🔗 API Integration
+
+The backend exposes REST API endpoints for:
+
+- Authentication
+- Customer operations
+- Account management
+- Transactions
+- Banking requests
+- Loans
+- Cards
+- Notifications
+- Admin operations
+- Staff operations
+- Reports and settings
+
+The frontend communicates with these endpoints through Redux Toolkit Query.
+
+## 🗄️ Database
+
+The application uses MongoDB Atlas.
+
+**Database Name:**
+
+```text
+Advanced-Digital-Banking-System
+```
+
+Mongoose is used to define schemas, models, relationships, and database operations.
+
+## ☁️ Deployment
+
+The backend is configured for deployment using Vercel.
+
+Production API URL:
+
+```text
+https://advanced-digital-banking-backend.vercel.app/api
+```
+
+Configure the required environment variables in the deployment platform before deploying.
+
+## 👩‍💻 Development
+
+The backend follows a modular structure using:
+
+- Express routes for API endpoints
+- Mongoose models for database schemas
+- Middleware for authentication and authorization
+- TypeScript for type safety
+- MongoDB sessions for supported transactional operations
+
+---
+
+**Advanced Digital Banking System**
+
+A secure and reliable backend designed to power modern digital banking services.
